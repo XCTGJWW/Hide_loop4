@@ -1,0 +1,25 @@
+name: Build Zygisk Module
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: # 支持网页手动点运行
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Run Gradle build
+        run: ./gradlew build
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-zip
+          path: module/build/outputs/*
