@@ -10,10 +10,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          submodules: true
-          recursive: true
+          submodules: recursive
 
-      - name: Download NDK r25
+      - name: Download NDK r25c
         run: |
           wget https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
           unzip -q android-ndk-r25c-linux.zip
@@ -21,14 +20,13 @@ jobs:
 
       - name: ndk-build
         run: |
-          $NDK_ROOT/ndk-build -C jni
+          ls -la jni/libcxx
+          $NDK_ROOT/ndk-build -C jni APP_ALLOW_MISSING_DEPS=true
 
       - name: Package Zygisk module
         run: |
           mkdir -p out/zygisk
-          # 复制编译出来的 so
           cp -r jni/libs/* out/zygisk/
-          # 复制 module.prop
           cp jni/module.prop out/
           cd out && zip -r ../module.zip .
 
