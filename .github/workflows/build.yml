@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p module/zygisk
           cp -r libs/* module/zygisk/
+          cp jni/module.prop module/
           cd module
           zip -r ../module.zip .
 
