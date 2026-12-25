@@ -13,10 +13,11 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup Android SDK & NDK
-        uses: actions/setup-android@v3
+      - name: Setup NDK r25c
+        uses: nttld/setup-ndk@v1
         with:
-          ndk-version: "25.2.9519653"
+          ndk-version: r25c
+          link-to-sdk: true
 
       - name: ndk-build
         run: |
@@ -25,10 +26,8 @@ jobs:
 
       - name: Package Zygisk module
         run: |
-          # 这里按你原来打包逻辑，示例：
           mkdir -p module/zygisk
           cp -r libs/* module/zygisk/
-          # 复制 module.prop、customize.sh 等，按需修改
           cd module
           zip -r ../module.zip .
 
