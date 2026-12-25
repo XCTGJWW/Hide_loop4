@@ -17,14 +17,24 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Gradle
-        run: sudo apt update && sudo apt install -y gradle
-      - name: Run Gradle build
-        run: gradle build
+      - name: Download NDK r25
+        run: |
+          wget https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
+          unzip -q android-ndk-r25c-linux.zip
+          echo "NDK_ROOT=$PWD/android-ndk-r25c" >> $GITHUB_ENV
+      - name: ndk-build
+        run: |
+          cd module
+          $NDK_ROOT/ndk-build
+      - name: Package Zygisk module
+        run: |
+          # 这里按模板结构把 so、module.prop 整理打包
+          mkdir -p out/zygisk
+          cp -r module/libs/* out/zygisk/ || true
+          cp module/module.prop out/
+          cd out && zip -r ../module.zip .
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: module-zip
-          path: module/build/outputs/*
+          path: module.zip
